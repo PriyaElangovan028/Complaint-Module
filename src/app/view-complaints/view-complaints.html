@@ -1,0 +1,71 @@
+<div class="container">
+
+  <h2>📋 Your Complaints</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Category</th>
+        <th>Title</th>
+        <th>Date</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let c of paginatedData">
+        <td>{{ c.id }}</td>
+        <td>{{ c.complaintCategory }}</td>
+        <td>{{ c.complaintTitle }}</td>
+        <td>{{ c.submittedDate }}</td>
+        <td>
+          <span class="badge" [ngClass]="getStatusClass(c.status)">
+            {{ c.status }}
+          </span>
+        </td>
+        <td>
+          <button (click)="openDetails(c)">View</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <button (click)="prevPage()" [disabled]="currentPage === 1">Prev</button>
+    <span>Page {{ currentPage }} / {{ totalPages }}</span>
+    <button (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal" *ngIf="selectedComplaint">
+  <div class="modal-content">
+
+    <h3>Complaint #{{ selectedComplaint.id }}</h3>
+
+    <label>Title</label>
+    <input [(ngModel)]="selectedComplaint.complaintTitle" [readonly]="!editMode">
+
+    <label>Description</label>
+    <textarea [(ngModel)]="selectedComplaint.complaintDescription" [readonly]="!editMode"></textarea>
+
+    <p><strong>Status:</strong>
+      <span class="badge" [ngClass]="getStatusClass(selectedComplaint.status)">
+        {{ selectedComplaint.status }}
+      </span>
+    </p>
+
+    <p><strong>Staff:</strong> {{ selectedComplaint.assignedStaff.name }}</p>
+
+    <div class="modal-actions">
+      <button *ngIf="selectedComplaint.status === 'OPEN' && !editMode" (click)="enableEdit()">Edit</button>
+      <button *ngIf="editMode" (click)="saveEdit()">Save</button>
+      <button (click)="closeModal()">Close</button>
+    </div>
+
+  </div>
+</div>

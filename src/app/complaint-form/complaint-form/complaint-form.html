@@ -1,0 +1,213 @@
+<div class="form-container">
+
+  <!-- Success State -->
+  <div class="success-screen" *ngIf="submitSuccess">
+    <div class="success-icon">
+      <i class="fas fa-check"></i>
+    </div>
+    <h2>Complaint Registered!</h2>
+    <p>
+      Your complaint <strong>#{{ complaint.bookingId }}</strong> has been submitted successfully.
+      Our team will reach out via <strong>{{ complaint.contactPreference }}</strong> within 24 hours.
+    </p>
+    <div class="success-actions">
+      <button class="btn-secondary" (click)="onReset()">Submit Another</button>
+      <button class="btn-primary" (click)="closeForm()">Done</button>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-wrapper" *ngIf="!submitSuccess">
+    <h1 class="form-title">Register Your Complaint</h1>
+    
+
+    <p class="form-tip">
+      <i class="fas fa-lightbulb"></i>
+      Tip: Providing detailed information helps us resolve your issue faster!
+    </p>
+
+    <hr>
+    <form class="complaint-form" (ngSubmit)="onSubmit()" *ngIf="!submitSuccess" #complaintForm="ngForm" novalidate>
+
+      <!-- Error Banner -->
+      <div class="error-banner" *ngIf="errorMessage && submitted">
+        <i class="fas fa-exclamation-circle" style="color: red;"></i>
+        <span style="color: red;">{{ errorMessage }}</span>
+      </div>
+
+      <!-- Progress indicator -->
+      <div class="form-progress">
+        <div class="progress-step" [class.active]="complaint.category">
+          <div class="ps-dot"><i class="fas fa-check" *ngIf="complaint.category"></i></div>
+          <span>Category</span>
+        </div>
+        <div class="progress-line" [class.active]="complaint.bookingId"></div>
+        <div class="progress-step" [class.active]="complaint.bookingId">
+          <div class="ps-dot"><i class="fas fa-check" *ngIf="complaint.bookingId"></i></div>
+          <span>Booking</span>
+        </div>
+        <div class="progress-line" [class.active]="complaint.title.length >= 10"></div>
+        <div class="progress-step" [class.active]="complaint.title.length >= 10 && complaint.description.length >= 20">
+          <div class="ps-dot"><i class="fas fa-check"
+              *ngIf="complaint.title.length >= 10 && complaint.description.length >= 20"></i></div>
+          <span>Details</span>
+        </div>
+        <div class="progress-line" [class.active]="complaint.contactPreference"></div>
+        <div class="progress-step" [class.active]="complaint.contactPreference">
+          <div class="ps-dot"><i class="fas fa-check" *ngIf="complaint.contactPreference"></i></div>
+          <span>Contact</span>
+        </div>
+      </div>
+
+      <!-- Row 1: Category + Booking ID -->
+      <div class="form-row">
+
+        <!-- Category -->
+        <div class="form-group" [class.has-error]="submitted && !complaint.category">
+          <label for="category">
+            Complaint Category <span class="required">*</span>
+          </label>
+          <div class="select-wrapper">
+            <i class="fas fa-tags select-icon"></i>
+            <select id="category" name="category" [(ngModel)]="complaint.category" required>
+              <option value="" disabled hidden>Select a category</option>
+              <option value="Room Issue">Room Issue</option>
+              <option value="Service Issue">Service Issue</option>
+              <option value="Booking Issue">Booking Issue</option>
+              <option value="Other">Other</option>
+            </select>
+            <i class="fas fa-chevron-down chevron"></i>
+          </div>
+          <span class="field-error" *ngIf="submitted && !complaint.category" style="color: red;">
+            <i class="fas fa-exclamation-circle" style="color: red;"></i> This field is required
+          </span>
+        </div>
+
+        <!-- Booking ID -->
+        <div class="form-group" [class.has-error]="submitted && !complaint.bookingId">
+          <label for="bookingId">
+            Booking ID <span class="required">*</span>
+          </label>
+          <div class="input-wrapper">
+            <i class="fas fa-hashtag input-icon"></i>
+            <input type="number" id="bookingId" name="bookingId" [(ngModel)]="complaint.bookingId"
+              placeholder="e.g. 100234" required min="1">
+          </div>
+          <span class="field-error" *ngIf="submitted && !complaint.bookingId" style="color: red;">
+            <i class="fas fa-exclamation-circle" style="color: red"></i> This field is required
+          </span>
+        </div>
+
+      </div>
+
+      <!-- Complaint Title -->
+      <div class="form-group full-width"
+        [class.has-error]="submitted && (complaint.title.length < 10 || complaint.title.length > 100)">
+        <label for="title">
+          Complaint Title <span class="required">*</span>
+          <span class="char-badge" [class.warn]="titleLength > 80" [class.over]="titleLength > 100">
+            {{ titleLength }}/100
+          </span>
+        </label>
+        <div class="input-wrapper">
+          <i class="fas fa-pen-nib input-icon"></i>
+          <input type="text" id="title" name="title" [(ngModel)]="complaint.title"
+            placeholder="Briefly describe your issue (min 10 characters)" required minlength="10" maxlength="100">
+        </div>
+        <div class="field-hints">
+          <span class="field-error" *ngIf="submitted && complaint.title.length === 0" style="color: red;">
+            <i class="fas fa-exclamation-circle" style="color: red"></i> This field is required
+          </span>
+          <span class="field-error" *ngIf="submitted && complaint.title.length > 0 && complaint.title.length < 10" style="color:red">
+            <i class="fas fa-exclamation-circle" style="color: red;"></i> Minimum 10 characters required
+          </span>
+          
+        </div>
+      </div>
+
+      <!-- Complaint Description -->
+      <div class="form-group full-width"
+        [class.has-error]="submitted && (complaint.description.length < 20 || complaint.description.length > 500)">
+        <label for="description">
+          Complaint Description <span class="required">*</span>
+          <span class="char-badge" [class.warn]="descLength > 400" [class.over]="descLength > 500">
+            {{ descLength }}/500
+          </span>
+        </label>
+        <div class="textarea-wrapper">
+          <textarea id="description" name="description" [(ngModel)]="complaint.description"
+            placeholder="Please describe your issue in detail. Include relevant dates, room number, staff names, or any other helpful information. (min 20 characters)"
+            required minlength="20" maxlength="500" rows="5">
+        </textarea>
+          <div class="textarea-glow"></div>
+        </div>
+        <div class="field-hints">
+          <span class="field-error" *ngIf="submitted && complaint.description.length === 0" style="color: red">
+            <i class="fas fa-exclamation-circle" style="color: red"></i> This field is required
+          </span>
+          <span class="field-error"
+            *ngIf="submitted && complaint.description.length > 0 && complaint.description.length < 20" style="color: red">
+            <i class="fas fa-exclamation-circle" style="color: red"></i> Please provide more details to help us resolve your issue
+          </span>
+          
+        </div>
+      </div>
+
+      <!-- Contact Preference -->
+      <div class="form-group full-width" [class.has-error]="submitted && !complaint.contactPreference">
+        <label>Contact Preference <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-card" [class.selected]="complaint.contactPreference === 'Call'">
+            <input type="radio" name="contactPreference" [(ngModel)]="complaint.contactPreference" value="Call"
+              required>
+            <div class="radio-content">
+              <div class="radio-icon"><i class="fas fa-phone-alt"></i></div>
+              <div class="radio-text">
+                <strong>Call Me</strong>
+                <small>We'll call you during business hours</small>
+              </div>
+              <div class="radio-check"><i class="fas fa-check"></i></div>
+            </div>
+          </label>
+
+          <label class="radio-card" [class.selected]="complaint.contactPreference === 'Email'">
+            <input type="radio" name="contactPreference" [(ngModel)]="complaint.contactPreference" value="Email"
+              required>
+            <div class="radio-content">
+              <div class="radio-icon"><i class="fas fa-envelope"></i></div>
+              <div class="radio-text">
+                <strong>Email Me</strong>
+                <small>Receive updates directly in your inbox</small>
+              </div>
+              <div class="radio-check"><i class="fas fa-check"></i></div>
+            </div>
+          </label>
+        </div>
+        <span class="field-error" *ngIf="submitted && !complaint.contactPreference" style="color: red">
+          <i class="fas fa-exclamation-circle" style="color: red"></i> Please select a contact preference
+        </span>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="form-actions">
+        <button type="button" class="btn-reset" (click)="onReset()">
+          <i class="fas fa-redo-alt"></i>
+          Reset Form
+        </button>
+        <button type="submit" class="btn-submit" >
+          <span class="btn-text">
+            <i class="fas fa-paper-plane"></i>
+            Submit Complaint
+          </span>
+          <span class="btn-shine"></span>
+        </button>
+      </div>
+
+      <p class="form-note">
+        <i class="fas fa-lock"></i>
+        Your information is confidential and will only be used to address your complaint.
+      </p>
+
+    </form>
+  </div>
+</div>
